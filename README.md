@@ -1,89 +1,294 @@
-# Restaurant Backend (Flask + MySQL)
+# 🍽️ Restaurant Backend API
 
-## Project structure
+A RESTful backend for a Restaurant Management System, built with **Python, Flask, and MySQL**.
 
-```
+This project provides an API for managing restaurant products, orders, users, and administrative operations. It uses MySQL for data storage and JSON for communication with frontend applications.
+
+---
+
+## 🚀 Technologies Used
+
+![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
+![Flask](https://img.shields.io/badge/Flask-Framework-black?logo=flask)
+![MySQL](https://img.shields.io/badge/MySQL-Database-blue?logo=mysql)
+![API](https://img.shields.io/badge/API-REST-orange)
+![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+
+---
+
+## 📁 Project Structure
+
+```text
 RestaurantBackend/
-├── app.py              # starts the server and registers all modules
-├── config.py           # MySQL settings (host, user, password, db name)
-├── db.py               # get_connection() - the database connection
-├── database.sql        # creates resturant_db and its tables
-├── requirements.txt    # Python packages
+│
+├── app.py                  # Main application entry point
+├── config.py               # Database configuration
+├── db.py                   # MySQL connection handler
+├── database.sql            # Database and tables creation
+├── requirements.txt        # Project dependencies
+│
 └── modules/
-    ├── products/routes.py   # /api/products  (create_product is done)
-    ├── orders/routes.py     # /api/orders
-    ├── users/routes.py      # /api/users
-    └── admin/routes.py      # /api/admin
+    ├── products/
+    │   └── routes.py       # Product API endpoints
+    │
+    ├── orders/
+    │   └── routes.py       # Order API endpoints
+    │
+    ├── users/
+    │   └── routes.py       # User API endpoints
+    │
+    └── admin/
+        └── routes.py       # Admin API endpoints
 ```
 
-## How to run
+---
 
-1. Install MySQL (MySQL Server + MySQL Workbench).
-2. Open `database.sql` in Workbench and run it. This creates `resturant_db` and its tables.
-3. Put your MySQL password in `config.py`.
-4. Install the packages: `pip install -r requirements.txt`
-5. Test the connection: `python db.py`
-6. Start the server: `python app.py` (it runs at http://127.0.0.1:5000)
+## ⚙️ Installation & Setup
 
-## Try create_product
+Follow these steps to run the project locally.
 
-Send a `POST` request to `http://127.0.0.1:5000/api/products` with this JSON body (Postman or Thunder Client works):
+### 1. Prerequisites
+
+Make sure you have installed:
+
+- Python 3.x
+- MySQL Server
+- MySQL Workbench
+- Postman or Thunder Client (for API testing)
+
+### 2. Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+Navigate to the project directory:
+
+```bash
+cd RestaurantBackend
+```
+
+### 3. Setup the Database
+
+1. Open MySQL Workbench.
+2. Open the `database.sql` file.
+3. Execute the SQL script.
+4. This will create the `resturant_db` database and its tables.
+
+### 4. Configure Database Connection
+
+Open `config.py` and update your MySQL credentials:
+
+```python
+DB_CONFIG = {
+    "host": "localhost",
+    "user": "root",
+    "password": "YOUR_MYSQL_PASSWORD",
+    "database": "resturant_db"
+}
+```
+
+> Make sure your credentials match your local MySQL configuration.
+
+### 5. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Test Database Connection
+
+```bash
+python db.py
+```
+
+If the connection is successful, you are ready to start the application.
+
+### 7. Run the Server
+
+```bash
+python app.py
+```
+
+The server will start at:
+
+```text
+http://127.0.0.1:5000
+```
+
+---
+
+## 🔌 API Endpoints
+
+All API endpoints use the following base URL:
+
+```text
+http://127.0.0.1:5000/api
+```
+
+| Module | Endpoint | Method | Description |
+|---|---|---|---|
+| Products | `/products` | POST | Create a new product |
+| Orders | `/orders` | TBD | Order operations |
+| Users | `/users` | TBD | User operations |
+| Admin | `/admin` | TBD | Administrative operations |
+
+> **Note:** Only the product creation endpoint is currently implemented. Other endpoints are under development.
+
+---
+
+## 🧪 API Testing
+
+### Create a Product
+
+**Endpoint:**
+
+```http
+POST http://127.0.0.1:5000/api/products
+```
+
+**Request Body:**
 
 ```json
-{ "name": "Margherita Pizza", "price": 120, "description": "Cheese and tomato", "category": "Pizza" }
+{
+  "name": "Margherita Pizza",
+  "price": 120,
+  "description": "Cheese and tomato",
+  "category": "Pizza"
+}
 ```
 
-If it works, you get status `201` and the new product with its `id`.
+**Successful Response:**
 
-## Connecting a frontend
+HTTP Status: `201 Created`
 
-The backend and the frontend are two separate programs. They talk over HTTP with JSON:
-
+```json
+{
+  "product": {
+    "id": 1,
+    "name": "Margherita Pizza",
+    "price": 120,
+    "description": "Cheese and tomato",
+    "category": "Pizza"
+  }
+}
 ```
-Frontend (HTML/JS, React...)  --- fetch() / JSON --->  Flask API (port 5000)  --->  MySQL
-                              <--- JSON response ----
+
+*The returned product ID is generated by the database.*
+
+---
+
+## 🌐 Frontend Integration
+
+The backend communicates with the frontend using HTTP requests and JSON.
+
+```text
+Frontend (HTML / CSS / JavaScript / React)
+                  |
+                  | HTTP Request (JSON)
+                  v
+             Flask REST API
+              Port: 5000
+                  |
+                  v
+               MySQL
+                  |
+                  v
+             JSON Response
+                  |
+                  v
+                Frontend
 ```
 
-1. Keep the backend running (`python app.py`).
-2. In the frontend, call the API with `fetch`:
+### Example: Connecting with JavaScript
 
-```html
-<form id="productForm">
-  <input id="name" placeholder="Name" required>
-  <input id="price" type="number" placeholder="Price" required>
-  <input id="category" placeholder="Category">
-  <button type="submit">Add product</button>
-</form>
-<p id="result"></p>
+You can use JavaScript's `fetch()` API to send requests to the backend.
 
-<script>
+```javascript
 const API_URL = "http://127.0.0.1:5000/api";
 
-document.getElementById("productForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+async function createProduct() {
+    const response = await fetch(`${API_URL}/products`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: "Margherita Pizza",
+            price: 120,
+            description: "Cheese and tomato",
+            category: "Pizza"
+        })
+    });
 
-  const response = await fetch(`${API_URL}/products`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: document.getElementById("name").value,
-      price: document.getElementById("price").value,
-      category: document.getElementById("category").value,
-    }),
-  });
+    const data = await response.json();
 
-  const data = await response.json();
-  document.getElementById("result").textContent =
-    response.ok ? `Created product #${data.product.id}` : data.error;
-});
-</script>
+    if (response.ok) {
+        console.log("Product created:", data.product);
+    } else {
+        console.error("Error:", data.error);
+    }
+}
+
+createProduct();
 ```
 
-3. Open the HTML page with VS Code's **Live Server** (don't double-click the file).
+### Running the Frontend
 
-Some rules to remember:
-- **CORS** is already turned on in `app.py` (`CORS(app)`). Without it, the browser blocks requests from the frontend to the backend.
-- Always send `Content-Type: application/json` and use `JSON.stringify(...)` on the body.
-- Check `response.ok` (or the status code) to tell success from errors.
-- Put the API address in one constant (`API_URL`), so you only change it in one place.
-- For React, Vue or Angular, the `fetch` call is the same. Put it inside your component or a small `api.js` file.
+1. Start the backend using `python app.py`.
+2. Open the frontend project in Visual Studio Code.
+3. Run the HTML file using the **Live Server** extension.
+4. Make sure the backend server is running before sending requests.
+
+### Important Notes
+
+- CORS is enabled using `CORS(app)` in `app.py`.
+- Always set `Content-Type: application/json` when sending JSON.
+- Use `JSON.stringify()` to convert JavaScript objects into JSON.
+- Check `response.ok` to handle successful and failed requests.
+- Keep the API base URL in a single constant (`API_URL`).
+
+---
+
+## 🛠️ Troubleshooting
+
+| Problem | Possible Solution |
+|---|---|
+| MySQL connection failed | Check your MySQL credentials and make sure the server is running. |
+| Module not found | Run `pip install -r requirements.txt`. |
+| Port 5000 already in use | Stop the other process using the port or configure another port. |
+| CORS error | Make sure CORS is enabled in Flask. |
+| 404 Not Found | Check the API endpoint URL and HTTP method. |
+
+---
+
+## 🔒 Security Notes
+
+- Do not upload real database passwords to GitHub.
+- Use environment variables for sensitive configuration.
+- Consider adding `.env` to `.gitignore`.
+- Validate incoming API data before storing it in the database.
+
+---
+
+## 📌 Future Improvements
+
+- [ ] Complete Orders API.
+- [ ] Implement Users API.
+- [ ] Implement Admin API.
+- [ ] Add user authentication and authorization.
+- [ ] Add input validation and error handling.
+- [ ] Add API documentation.
+- [ ] Improve database security.
+
+---
+
+## 👨‍💻 Development
+
+This project is currently under development.
+
+Contributions, suggestions, and feedback are welcome!
+
+---
+
+**Built with ❤️ using Python, Flask, and MySQL.**
